@@ -1,1 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZYPO — IA Libre y Multimodal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>ZYPO</h1>
+        <span class="badge">Libre</span>
+      </div>
 
+      <nav class="nav">
+        <button class="nav-btn active" data-tab="chat" type="button">💬 Chat</button>
+        <button class="nav-btn" data-tab="vision" type="button">📷 Cámara y Pantalla</button>
+        <button class="nav-btn" data-tab="voice" type="button">🎙️ Chat de Voz</button>
+        <button class="nav-btn" data-tab="research" type="button">🔎 Investigación</button>
+        <button class="nav-btn" data-tab="photos" type="button">🖼️ Fotos</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="toggle-settings" class="secondary-btn" type="button">⚙️ Motor IA</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section id="settings-panel" class="panel hidden">
+        <h3>Conectar motor de IA (sin suscripciones)</h3>
+        <p class="hint">Conecta tu backend, proxy o servidor local. Se guarda solo en esta sesión.</p>
+        <label>
+          Endpoint URL
+          <input id="endpoint-input" type="url" placeholder="https://tu-servidor/api/zypo" />
+        </label>
+        <label>
+          API Key (opcional, solo pruebas locales)
+          <input id="key-input" type="password" placeholder="Pega tu clave aquí si aplica" />
+        </label>
+        <button id="save-settings" type="button">Guardar en sesión</button>
+      </section>
+
+      <section id="tab-chat" class="tab-panel active">
+        <header class="section-header">
+          <h2>Chat General</h2>
+          <p>Pregunta, razona y mantén el hilo de conversación.</p>
+        </header>
+        <div id="messages-chat" class="messages"></div>
+        <form id="form-chat" class="composer">
+          <input id="input-chat" type="text" placeholder="Escribe cualquier cosa para ZYPO..." autocomplete="off" required />
+          <button type="submit">Enviar</button>
+        </form>
+      </section>
+
+      <section id="tab-vision" class="tab-panel">
+        <header class="section-header">
+          <h2>Cámara y Compartir Pantalla</h2>
+          <p>Comparte tu pantalla o cámara y pregúntale a ZYPO sobre lo que ve.</p>
+        </header>
+        <div class="media-box">
+          <video id="preview" autoplay playsinline muted></video>
+          <canvas id="capture-canvas" class="hidden"></canvas>
+          <div id="media-placeholder" class="placeholder">Sin cámara ni pantalla activa</div>
+        </div>
+        <div class="controls-row">
+          <button id="btn-screen" type="button">🖥️ Compartir pantalla</button>
+          <button id="btn-camera" type="button">📷 Usar cámara</button>
+          <button id="btn-stop" type="button" class="secondary-btn">Detener</button>
+        </div>
+        <div id="messages-vision" class="messages compact"></div>
+        <form id="form-vision" class="composer">
+          <input id="input-vision" type="text" placeholder="¿Qué ves en la pantalla o cámara?" autocomplete="off" required />
+          <button type="submit">Analizar</button>
+        </form>
+      </section>
+
+      <section id="tab-voice" class="tab-panel">
+        <header class="section-header">
+          <h2>Chat de Voz</h2>
+          <p>Habla por el micrófono y escucha la respuesta de ZYPO.</p>
+        </header>
+        <div class="voice-hub">
+          <div id="voice-status" class="voice-status">Listo para escuchar</div>
+          <div class="controls-row center">
+            <button id="btn-voice-start" type="button">🎙️ Hablar</button>
+            <button id="btn-voice-stop" type="button" class="secondary-btn">Detener voz</button>
+          </div>
+          <label class="toggle-inline">
+            <input id="auto-speak" type="checkbox" checked />
+            Leer respuestas en voz alta
+          </label>
+        </div>
+        <div id="messages-voice" class="messages"></div>
+      </section>
+
+      <section id="tab-research" class="tab-panel">
+        <header class="section-header">
+          <h2>Modo Investigación</h2>
+          <p>Consultas profundas y estructuradas.</p>
+        </header>
+        <div id="messages-research" class="messages"></div>
+        <form id="form-research" class="composer">
+          <input id="input-research" type="text" placeholder="Tema a investigar a fondo..." autocomplete="off" required />
+          <button type="submit">Investigar</button>
+        </form>
+      </section>
+
+      <section id="tab-photos" class="tab-panel">
+        <header class="section-header">
+          <h2>Compartir Fotos</h2>
+          <p>Sube una imagen y pregúntale a ZYPO sobre ella.</p>
+        </header>
+        <div class="upload-box">
+          <input id="photo-input" type="file" accept="image/*" />
+          <img id="photo-preview" class="hidden" alt="Vista previa de imagen subida" />
+        </div>
+        <div id="messages-photos" class="messages compact"></div>
+        <form id="form-photos" class="composer">
+          <input id="input-photos" type="text" placeholder="¿Qué quieres saber sobre esta foto?" autocomplete="off" required />
+          <button type="submit">Analizar foto</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
