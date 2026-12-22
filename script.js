@@ -14,7 +14,10 @@ function normalizeEndpoint(raw) {
   let value = (raw || "").trim();
   if (!value) return "";
 
-  const match = value.match(/https?:\/\/zypo-zerver\.onrender\.com(?:\/[^\s]*)?/i);
+  // Corta cualquier resto de formato Markdown o basura pegada al final
+  value = value.split(/[\]\)\s]/)[0];
+
+  const match = value.match(/https?:\/\/zypo-zerver\.onrender\.com(?:\/[^\s\]\)]*)?/i);
   if (match) value = match[0];
 
   if (!/^https?:\/\//i.test(value)) {
