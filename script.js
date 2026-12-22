@@ -10,12 +10,31 @@ navButtons.forEach((btn) => {
   });
 });
 
+function normalizeEndpoint(raw) {
+  let value = (raw || "").trim();
+  if (!value) return "";
+
+  const match = value.match(/https?:\/\/zypo-zerver\.onrender\.com(?:\/[^\s]*)?/i);
+  if (match) value = match[0];
+
+  if (!/^https?:\/\//i.test(value)) {
+    value = `https://${value.replace(/^\/+/, "")}`;
+  }
+
+  value = value.replace(/\/+$/, "");
+  if (value === "https://zypo-zerver.onrender.com") {
+    value = `${value}/api/zypo`;
+  }
+
+  return value;
+}
+
 const settingsPanel = document.getElementById("settings-panel");
 const endpointInput = document.getElementById("endpoint-input");
 const keyInput = document.getElementById("key-input");
 
 const config = {
-  endpoint: sessionStorage.getItem("zypo_endpoint") || "",
+  endpoint: normalizeEndpoint(sessionStorage.getItem("zypo_endpoint") || ""),
   apiKey: sessionStorage.getItem("zypo_key") || "",
 };
 
@@ -27,12 +46,13 @@ document.getElementById("toggle-settings").addEventListener("click", () => {
 });
 
 document.getElementById("save-settings").addEventListener("click", () => {
-  config.endpoint = endpointInput.value.trim();
+  config.endpoint = normalizeEndpoint(endpointInput.value);
   config.apiKey = keyInput.value.trim();
+  endpointInput.value = config.endpoint;
   sessionStorage.setItem("zypo_endpoint", config.endpoint);
   sessionStorage.setItem("zypo_key", config.apiKey);
   settingsPanel.classList.add("hidden");
-  addMessage("chat", "bot", "Motor guardado en esta sesión.");
+  addMessage("chat", "bot", `Motor guardado en esta sesión: ${config.endpoint || "vacío"}`);
 });
 
 function addMessage(tab, role, text) {
@@ -45,7 +65,8 @@ function addMessage(tab, role, text) {
 }
 
 async function sendToZypo({ tab, prompt, mode, imageBase64 = null }) {
-  if (!config.endpoint) {
+  const targetUrl = normalizeEndpoint(config.endpoint);
+  if (!targetUrl) {
     const info = imageBase64
       ? "Imagen/fotograma capturado en memoria. Conecta un endpoint en 'Motor IA' para analizarlo."
       : "Aún no hay un endpoint configurado. Abre 'Motor IA' para conectar tu backend o servidor local.";
@@ -54,7 +75,7 @@ async function sendToZypo({ tab, prompt, mode, imageBase64 = null }) {
   }
 
   try {
-    const res = await fetch(config.endpoint, {
+    const res = await fetch(targetUrl, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
